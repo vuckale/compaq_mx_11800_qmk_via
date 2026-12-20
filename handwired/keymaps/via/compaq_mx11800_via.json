@@ -1,0 +1,73 @@
+{
+    "name": "Compaq MX-11800",
+    "vendorId": "0x049f",
+    "productId": "0xb944",
+    "matrix": {
+        "rows": 7,
+        "cols": 17
+    },
+    "menus": [
+        {
+            "label": "Trackball",
+            "content": [
+                {
+                    "label": "Sensitivity",
+                    "content": [
+                        {"label": "Pointer speed", "type": "range", "options": [1, 10], "unit": "×", "content": ["id_trackball_speed", 0, 1]},
+                        {"label": "Horizontal scroll speed", "type": "range", "options": [1, 20], "content": ["id_trackball_scroll_h", 0, 2]},
+                        {"label": "Vertical scroll speed", "type": "range", "options": [1, 20], "content": ["id_trackball_scroll_v", 0, 3]},
+                        {"label": "Reverse left/right scrolling", "type": "toggle", "content": ["id_trackball_invert_h", 0, 4]},
+                        {"label": "Reverse up/down scrolling", "type": "toggle", "content": ["id_trackball_invert_v", 0, 5]},
+                        {"label": "Restore trackball defaults", "type": "button", "options": [1], "content": ["id_trackball_reset", 0, 6]}
+                    ]
+                },
+                {
+                    "label": "Buttons",
+                    "content": [
+                        {"label": "Left button", "type": "keycode", "content": ["id_trackball_left", 0, 7]},
+                        {"label": "Right button", "type": "keycode", "content": ["id_trackball_right", 0, 8]},
+                        {"label": "Left + right together", "type": "keycode", "content": ["id_trackball_both", 0, 9]},
+                        {"label": "Hold and roll to scroll", "type": "dropdown", "options": [["Off", 0], ["Left button", 1], ["Right button", 2]], "content": ["id_trackball_scroll_button", 0, 10]}
+                    ]
+                }
+            ]
+        }
+    ],
+    "layouts": {
+        "keymap": [
+            [
+                {"c": "#777777"}, "0,0", {"x": 1, "c": "#cccccc"}, "0,1", "0,2", "0,3", "0,4", "0,5", "0,6",
+                {"x": 0.5, "c": "#aaaaaa"}, "0,7", "0,8", "0,9", "0,10", {"x": 0.5}, "0,12",
+                {"x": 2.25}, "0,13", "0,14", "0,15", "0,16"
+            ],
+            [
+                {"x": 2, "c": "#cccccc"}, "1,1", "1,2", "1,3", "1,4", "1,5", "1,6",
+                {"x": 0.5, "c": "#aaaaaa"}, "1,7", "1,8", "1,9", "1,10",
+                {"x": 3.75, "c": "#cccccc"}, "1,13", "1,14", "1,15", {"w": 0.99999, "h": 2, "c": "#aaaaaa"}, "2,16"
+            ],
+            [{"x": 16.25, "c": "#cccccc"}, "2,13", "2,14", "2,15"],
+            [
+                "1,0", "2,0", "2,1", "2,2", "2,3", "2,4", "2,5", "2,6", "2,7", "2,8", "2,9", "2,10", "2,11",
+                {"w": 2, "c": "#aaaaaa"}, "2,12",
+                {"x": 1.25, "c": "#cccccc"}, "3,13", "3,14", "3,15", {"w": 0.99999, "h": 2, "c": "#777777"}, "4,16"
+            ],
+            [
+                {"w": 1.5, "c": "#aaaaaa"}, "3,0", {"c": "#cccccc"}, "3,1", "3,2", "3,3", "3,4", "3,5", "3,6", "3,7", "3,8", "3,9", "3,10", "3,11", "3,12",
+                {"x": 0.25, "w": 1.25, "h": 2, "w2": 1.5, "h2": 1, "x2": -0.25, "c": "#777777"}, "4,13",
+                {"x": 1.25, "w": 2, "c": "#cccccc"}, "4,14", "4,15"
+            ],
+            [
+                {"w": 1.75, "c": "#aaaaaa"}, "4,0", {"c": "#cccccc"}, "4,1", "4,2", "4,3", {"n": true}, "4,4",
+                "4,5", "4,6", {"n": true}, "4,7", "4,8", "4,9", "4,10", "4,11", "4,12"
+            ],
+            [
+                {"w": 1.25, "c": "#aaaaaa"}, "5,0", {"c": "#cccccc"}, "5,1", "5,2", "5,3", "5,4", "5,5", "5,6", "5,7", "5,8", "5,9", "5,10", "5,11",
+                {"w": 2, "c": "#aaaaaa"}, "5,12", {"x": 0.25, "y": 0.25, "c": "#777777"}, "5,14"
+            ],
+            [
+                {"y": -0.25, "w": 1.5, "c": "#aaaaaa"}, "6,0", {"w": 1.5}, "6,1", {"w": 7}, "6,6", {"w": 1.5}, "6,10", {"w": 1.5}, "6,11",
+                {"x": 0.5, "y": 0.25, "c": "#777777"}, "6,13", "6,14", "6,15"
+            ]
+        ]
+    }
+}
