@@ -5,6 +5,11 @@
 #include <stdint.h>
 
 #define TRACKBALL_SCROLL_MAX 20
+// Pointer speed is stored in half pixels per trackball count: 1 = 0.5x ...
+// 15 = 7.5x, bounded by the 4-bit EEPROM field. The trackball ignores the
+// PS/2 resolution command and always reports 4 counts/mm.
+#define TRACKBALL_SPEED_MAX 15
+#define TRACKBALL_SPEED_DIVISOR 2
 
 enum trackball_button {
     TRACKBALL_LEFT  = 1,

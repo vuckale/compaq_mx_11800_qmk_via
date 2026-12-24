@@ -42,9 +42,9 @@ typedef union {
 _Static_assert(sizeof(saved_settings_t) == sizeof(uint32_t), "Trackball settings must fit in user EEPROM");
 
 static const trackball_config_t defaults = {
-    .speed         = 3,
-    .scroll_h      = 2,
-    .scroll_v      = 2,
+    .speed         = TRACKBALL_SPEED_MAX - 1,
+    .scroll_h      = 3,
+    .scroll_v      = 3,
     .left          = MS_BTN1,
     .right         = MS_BTN2,
     .both          = MS_BTN3,
@@ -94,7 +94,7 @@ static bool valid_action(uint16_t code) {
 }
 
 static bool valid_settings(trackball_config_t config) {
-    return config.speed >= 1 && config.speed <= 10 &&
+    return config.speed >= 1 && config.speed <= TRACKBALL_SPEED_MAX &&
            config.scroll_h >= 1 && config.scroll_h <= TRACKBALL_SCROLL_MAX &&
            config.scroll_v >= 1 && config.scroll_v <= TRACKBALL_SCROLL_MAX &&
            config.invert_h <= 1 && config.invert_v <= 1 &&

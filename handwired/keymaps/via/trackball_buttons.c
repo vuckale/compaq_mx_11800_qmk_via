@@ -5,6 +5,7 @@
 #include "ps2.h"
 #include "ps2_mouse.h"
 #include "via_trackball.h"
+#include "trackball_diag.h"
 
 // Give the second switch a chance to close without sending a stray click.
 // A drag commits immediately on movement. The scroll button waits for release.
@@ -102,32 +103,61 @@ static int16_t wheel_steps(int16_t *remainder, int16_t delta, uint8_t speed, boo
     return reverse ? -steps : steps;
 }
 
+// Carry the fractional part between polls so half-step speeds stay smooth.
+static int16_t pointer_steps(int16_t *remainder, int16_t delta) {
+    *remainder += delta * trackball.speed;
+    int16_t steps = *remainder / TRACKBALL_SPEED_DIVISOR;
+    *remainder %= TRACKBALL_SPEED_DIVISOR;
+    return steps;
+}
+
+// Undo the nonlinear 2:1 scaling that config.h turns on for every keymap.
+void ps2_mouse_init_user(void) {
+    ps2_mouse_set_scaling_1_1();
+}
+
+
+// Read one remote-mode packet. A failed read loses whatever movement the
+// trackball had counted.
+static bool read_packet(uint8_t *status, int16_t *x, int16_t *y) {
+    if (ps2_host_send(PS2_MOUSE_READ_DATA) != PS2_ACK) return false;
+    *status = ps2_host_recv_response();
+    if (ps2_error) return false;
+    *x = ps2_host_recv_response();
+    if (ps2_error) return false;
+    *y = ps2_host_recv_response();
+    return !ps2_error;
+}
+
 // Use the handwired board's remote-mode polling, including stationary clicks.
 // QMK's movement hook alone misses packets with only a button change.
 void __wrap_ps2_mouse_task(void) {
-    static int16_t remainder_h, remainder_v;
+    static int16_t remainder_h, remainder_v, remainder_x, remainder_y;
 
-    if (ps2_host_send(PS2_MOUSE_READ_DATA) != PS2_ACK) return;
-    uint8_t status = ps2_host_recv_response();
-    if (ps2_error) return;
-    int16_t x = ps2_host_recv_response();
-    if (ps2_error) return;
-    int16_t y = ps2_host_recv_response();
-    if (ps2_error) return;
+    uint8_t status;
+    int16_t x, y;
+
+    trackball_diag_poll();
+    if (!read_packet(&status, &x, &y)) {
+        trackball_diag_error();
+        return;
+    }
 
     // PS/2 encodes the ninth bit of each signed delta in the status byte.
     if (status & (1 << PS2_MOUSE_X_SIGN)) x -= 256;
     if (status & (1 << PS2_MOUSE_Y_SIGN)) y -= 256;
+    trackball_diag_packet(status, x, y);
 
     update_buttons(status & TRACKBALL_BOTH, x || y);
     report_mouse_t report = {0};
     if (scrolling || (mousekey_get_report().buttons & MOUSE_BTN3)) {
         report.h = wheel_steps(&remainder_h, x * PS2_MOUSE_X_MULTIPLIER, trackball.scroll_h, trackball.invert_h);
         report.v = wheel_steps(&remainder_v, y * PS2_MOUSE_Y_MULTIPLIER, trackball.scroll_v, trackball.invert_v);
+        remainder_x = remainder_y = 0;
     } else {
         remainder_h = remainder_v = 0;
-        report.x                  = x * trackball.speed;
-        report.y                  = -y * trackball.speed;
+        report.x                  = pointer_steps(&remainder_x, x);
+        report.y                  = pointer_steps(&remainder_y, -y);
     }
     if (x || y) ps2_mouse_moved_user(&report);
     send_mouse(report);
